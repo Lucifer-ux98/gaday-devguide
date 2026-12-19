@@ -74,8 +74,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests use a stand-in for Ollama's API (`tests/fake_ollama.py`), so no model or network is needed. The manual test
-plan is [docs/TEST_PLAN_GADAY_DEVGUIDE.md](docs/TEST_PLAN_GADAY_DEVGUIDE.md).
+The tests use a stand-in for Ollama's API (`tests/fake_ollama.py`), so no model or network is needed.
 
 ## How it is built
 
