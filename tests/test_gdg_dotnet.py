@@ -84,10 +84,11 @@ def test_native_calls_are_listed():
 
 
 def test_programs_that_are_not_dotnet_or_not_programs():
+    import importlib.util
     from gdg.dotnet import read_dotnet
-    import setuptools
-    native = next((p for p in (Path(setuptools.__file__).parent / n for n in ("cli-64.exe", "cli.exe")) if p.is_file()),
-                  None)
+    st = importlib.util.find_spec("setuptools")                 # a small native Windows program it ships, if installed
+    folder = Path(st.origin).parent if st and st.origin else None
+    native = next((p for p in (folder / n for n in ("cli-64.exe", "cli.exe")) if p.is_file()), None) if folder else None
     if native is not None:
         assert read_dotnet(native) is None
     assert read_dotnet(ROOT / "README.md") is None

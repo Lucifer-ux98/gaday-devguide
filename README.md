@@ -1,5 +1,9 @@
 # Gaday DevGuide
 
+[![Tests](https://github.com/Lucifer-ux98/gaday-devguide/actions/workflows/tests.yml/badge.svg)](https://github.com/Lucifer-ux98/gaday-devguide/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/Lucifer-ux98/gaday-devguide)](https://github.com/Lucifer-ux98/gaday-devguide/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **Learn any project folder or program on your PC, then ask about it — with AI models that run on your own computer.**
 
 Gaday DevGuide reads a code project or a Windows program (.exe) and answers your questions about it: how it works,
@@ -42,7 +46,7 @@ the language models in [Ollama](https://ollama.com) on your PC. Nothing is uploa
 
 ## Install
 
-Run `GadayDevGuide-Setup-<version>.exe` (built as below, or from this repository's Releases when published). It installs for the current user, with
+Download `GadayDevGuide-Setup-<version>.exe` from [Releases](https://github.com/Lucifer-ux98/gaday-devguide/releases) and run it. It installs for the current user, with
 no administrator password and no licence key.
 
 ## Run from source
@@ -67,6 +71,20 @@ It needs Python 3.11+ and [Inno Setup 6](https://jrsoftware.org/isinfo.php) (off
 program checks itself before the installer is made. Code signing is optional (`GADAY_SIGN_THUMBPRINT` or
 `GADAY_SIGN_CMD`).
 
+### Releases
+
+The **Release** workflow (`.github/workflows/release.yml`) builds the installer and the portable zip on GitHub's
+Windows machine and attaches them, with their SHA-256 checksums, to a GitHub Release. Set the version in
+`gdg/__init__.py` and `packaging/gdg.iss`, commit, then push a matching tag:
+
+```
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+To try the build without making a Release: Actions → Release → Run workflow; the files are kept with the run. The
+installer is not code-signed, so Windows SmartScreen shows a warning the first time it is opened.
+
 ## Tests
 
 ```
@@ -74,7 +92,8 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests use a stand-in for Ollama's API (`tests/fake_ollama.py`), so no model or network is needed.
+The tests use a stand-in for Ollama's API (`tests/fake_ollama.py`), so no model or network is needed. The
+**Tests** workflow runs them on every push.
 
 ## How it is built
 

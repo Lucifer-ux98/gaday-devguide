@@ -1,0 +1,69 @@
+# Builds the Windows installer on GitHub's own Windows machine and attaches it to a Release.
+#   Release:  push a tag that matches gdg/__init__.py's version, e.g.  git tag v1.1.0 && git push origin v1.1.0
+#   Test run: Actions -> Release -> Run workflow (the files are kept as the run's artifacts, no Release is made)
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write            # to create the Release and upload its files
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: The tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path gdg/__init__.py -Pattern '__version__\s*=\s*"([\d.]+)"').Matches[0].Groups[1].Value
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match gdg/__init__.py version $v" }
+
+      - name: Python packages
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install --disable-pip-version-check -q --upgrade pip
+          .venv\Scripts\python -m pip install --disable-pip-version-check -q -r requirements-build.txt
+
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build the installer
+        shell: pwsh
+        run: .venv\Scripts\python scripts/build_gdg.py --python .venv\Scripts\python.exe --yes
+
+      - name: Keep the files (test runs)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaday-devguide-windows
+          path: |
+            dist/installer/*.exe
+            dist/installer/*.sha256
+            dist/*-portable.zip
+            dist/*-portable.zip.sha256
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Gaday DevGuide ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/installer/*.exe
+            dist/installer/*.sha256
+            dist/*-portable.zip
+            dist/*-portable.zip.sha256

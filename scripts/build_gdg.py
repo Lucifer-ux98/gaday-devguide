@@ -129,6 +129,20 @@ def step_inno(version: str, app_dir: Path, out_dir: Path, assume_yes: bool) -> P
     return exe
 
 
+def pick_python(explicit: str | None) -> Path:
+    """The Python to build with: --python, else .venv; without one, Gaday AI's setup makes it (in Gaday AI's tree), or
+    in DevGuide's own repository a .venv is made here with requirements.txt."""
+    if explicit or (ROOT / "scripts" / "bootstrap.py").is_file():
+        return B.pick_python(explicit)
+    venv = ROOT / ".venv" / ("Scripts/python.exe" if IS_WIN else "bin/python")
+    if not venv.exists():
+        B.log("No .venv found; making one and installing requirements.txt (a few minutes)…")
+        if B.run([sys.executable, "-m", "venv", ".venv"]).returncode != 0 or \
+                B.run([venv, "-m", "pip", "install", "--disable-pip-version-check", "-q", "-r", "requirements.txt"]).returncode != 0:
+            raise B.BuildError("Could not make the .venv. Check your internet connection and Python (3.11 or newer).")
+    return venv
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Build the Gaday DevGuide installer")
     ap.add_argument("--skip-installer", action="store_true", help="stop after the program folder and portable zip")
@@ -139,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
         version = read_version()
         build_dir, dist_dir = ROOT / "build", ROOT / "dist"
         B.log(f"Building {PRODUCT} {version}")
-        py = B.pick_python(a.python)
+        py = pick_python(a.python)
         B.step_tools(py)
         if not (ROOT / "assets" / "gdg.ico").is_file():
             B.run([py, "tools/make_devguide_logo.py"])
