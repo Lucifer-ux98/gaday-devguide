@@ -1,0 +1,11 @@
+[project]
+name = "gaday-devguide"
+version = "1.1.0"
+description = "Learn any project folder or program on your PC, then ask about it, with AI models that run on your own computer (Ollama)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

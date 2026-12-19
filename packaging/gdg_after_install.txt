@@ -1,0 +1,16 @@
+Gaday DevGuide is installed.
+
+What it needs
+- Ollama, with at least one language model installed. DevGuide starts Ollama by itself when you open it and stops it
+  when you close it (unless Gaday AI is using it). If Ollama is not installed, DevGuide offers to install it from
+  ollama.com (it asks first). DevGuide never downloads language models: install one in Gaday AI → Models or with
+  "ollama pull" in a terminal.
+- For searches by meaning (better answers to questions in plain words), also an embedding model such as bge-m3.
+
+How to use it
+1. Learn a folder: pick a project folder (code or documents).
+   Learn a program (.exe): pick a program; DevGuide reads the file (it never runs it), the files next to it, and the
+   documentation it finds about it on this PC (manuals, help files, readmes, release notes).
+2. Ask your questions in any language.
+
+Everything stays on this PC. DevGuide only reads: it never changes, runs or uploads your projects or programs.
